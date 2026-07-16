@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maison Aurelia | Luxury Shopping</title>
+    <style>
+      :root {
+        --bg: #f7f4ef;
+        --surface: #ffffff;
+        --surface-2: #f1ece6;
+        --text: #221914;
+        --muted: #6f655d;
+        --accent: #c79a4b;
+        --accent-dark: #9d6f2f;
+        --border: #e7ddcf;
+        --shadow: 0 20px 45px rgba(34, 25, 20, 0.08);
+        --success: #2e7d32;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 20%, rgba(199,154,75,0.18), transparent 20%),
+          radial-gradient(circle at 90% 10%, rgba(255,255,255,0.8), transparent 25%),
+          linear-gradient(135deg, #fcfbf8 0%, var(--bg) 100%);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      img { display: block; width: 100%; }
+      a { color: inherit; text-decoration: none; }
+      button, input, select, textarea { font: inherit; }
+      .container { width: min(1220px, calc(100% - 32px)); margin: 0 auto; }
+
+      .page-loader { position: fixed; inset: 0; background: #fffdfa; display: grid; place-items: center; z-index: 9999; transition: opacity 0.4s ease, visibility 0.4s ease; }
+      .page-loader.hidden { opacity: 0; visibility: hidden; }
+      .loader-ring { width: 72px; height: 72px; border: 4px solid rgba(199,154,75,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .bg-orbs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+      .bg-orbs .orb { position: absolute; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(199,154,75,0.16), transparent 70%); animation: float 10s ease-in-out infinite; }
+      .bg-orbs .orb:nth-child(2) { top: 20%; left: 80%; animation-duration: 13s; }
+      .bg-orbs .orb:nth-child(3) { top: 70%; left: 10%; animation-duration: 11s; }
+      .bg-orbs .orb:nth-child(4) { top: 50%; left: 45%; animation-duration: 15s; }
+      @keyframes float { 0%,100% { transform: translateY(0px) translateX(0px); } 50% { transform: translateY(-18px) translateX(14px); } }
+
+      .topbar { background: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 200; backdrop-filter: blur(18px); }
+      .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; }
+      .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; }
+      .brand-badge { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f3d7a1); display: grid; place-items: center; color: white; box-shadow: 0 8px 20px rgba(199,154,75,0.3); }
+      .nav-links { display: flex; align-items: center; gap: 1rem; color: var(--muted); font-weight: 600; }
+      .nav-links a { padding: 0.3rem 0; }
+      .nav-links a:hover { color: var(--accent-dark); }
+      .nav-tools { display: flex; align-items: center; gap: 0.65rem; }
+      .nav-tools button, .nav-tools a { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.65rem 0.9rem; cursor: pointer; }
+      .search-box { display: flex; align-items: center; gap: 0.55rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 0.7rem 0.9rem; min-width: 280px; box-shadow: var(--shadow); }
+      .search-box input { border: none; outline: none; background: transparent; width: 100%; }
+      .menu-btn { display: none; }
+
+      main { position: relative; z-index: 1; }
+      .hero { padding: 3.4rem 0 2.4rem; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 2rem; align-items: center; }
+      .hero-copy h1 { font-size: clamp(2.1rem, 4vw, 3.3rem); margin: 0 0 0.9rem; line-height: 1.1; letter-spacing: -0.03em; }
+      .hero-copy p { font-size: 1.04rem; color: var(--muted); margin: 0 0 1.2rem; }
+      .hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.9rem 1.2rem; border-radius: 999px; font-weight: 700; cursor: pointer; border: none; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: linear-gradient(135deg, var(--accent), #e0b76b); color: white; box-shadow: 0 14px 28px rgba(199,154,75,0.24); }
+      .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+      .offer-banner { margin: 1.4rem 0 1rem; padding: 1rem 1.2rem; border-radius: 18px; background: linear-gradient(135deg, #fff8eb, #ffffff); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      .offer-banner strong { color: var(--accent-dark); }
+      .hero-card { position: relative; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+      .hero-card img { height: 500px; object-fit: cover; }
+      .hero-badge { position: absolute; inset: auto 1rem 1rem auto; background: rgba(255,255,255,0.92); padding: 1rem; border-radius: 16px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); }
+
+      .section { padding: 1.6rem 0 1rem; }
+      .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+      .section-header h2 { margin: 0; font-size: 1.3rem; }
+      .section-header a, .muted-link { color: var(--accent-dark); font-weight: 600; }
+      .filter-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .filter-chip, .filter-select { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 0.7rem 0.9rem; color: var(--text); }
+      .filter-chip.active { background: var(--accent); color: white; }
+      .catalog-wrap { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; align-items: start; }
+      .filters-card, .card, .mini-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); }
+      .filters-card { padding: 1rem; position: sticky; top: 90px; }
+      .filters-card label { display: block; font-size: 0.92rem; color: var(--muted); margin-bottom: 0.35rem; }
+      .filters-card select, .filters-card input { width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.8rem; }
+      .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+      .card { overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+      .card:hover { transform: translateY(-4px); box-shadow: 0 24px 44px rgba(34,25,20,0.14); }
+      .product-card { padding: 0.95rem; }
+      .product-card img { height: 220px; object-fit: cover; border-radius: 16px; }
+      .tag { display: inline-block; padding: 0.28rem 0.55rem; border-radius: 999px; background: var(--surface-2); color: var(--accent-dark); font-size: 0.78rem; font-weight: 700; margin: 0.7rem 0 0.3rem; }
+      .product-card .meta { display: flex; justify-content: space-between; align-items: center; margin: 0.25rem 0 0.3rem; }
+      .product-card h3 { margin: 0; font-size: 1rem; }
+      .price-row { display: flex; justify-content: space-between; align-items: center; margin: 0.3rem 0 0.7rem; }
+      .price { color: var(--accent-dark); font-weight: 800; }
+      .ratings { color: #ffb703; font-size: 0.95rem; }
+      .stock { font-size: 0.84rem; color: var(--success); font-weight: 700; }
+      .actions { display: flex; gap: 0.55rem; }
+      .actions button, .actions a { flex: 1; border: none; border-radius: 999px; padding: 0.7rem 0.8rem; font-weight: 700; cursor: pointer; }
+      .actions .buy-btn { background: var(--accent); color: white; }
+      .actions .cart-btn { background: var(--surface-2); color: var(--text); }
+      .actions .wish-btn { width: 42px; background: #fff0f4; color: #a33b5e; }
+      .wish-btn.active { background: #ffe0eb; }
+      .product-card.hidden { display: none; }
+
+      .mini-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+      .mini-card { padding: 0.9rem; }
+      .mini-card img { height: 120px; object-fit: cover; border-radius: 14px; margin-bottom: 0.6rem; }
+      .mini-card h3 { margin: 0; font-size: 0.95rem; }
+      .testimonial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+      .testimonial-card { padding: 1rem; }
+      .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f3d7a1); display: grid; place-items: center; color: white; font-weight: 700; }
+      .person { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.8rem; }
+
+      .newsletter, .contact-card { margin: 1.4rem 0 2rem; padding: 1.2rem; border-radius: 24px; background: linear-gradient(135deg, #fff8eb, #ffffff); border: 1px solid var(--border); box-shadow: var(--shadow); }
+      .newsletter { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      .newsletter form { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+      .newsletter input { min-width: 280px; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: 999px; outline: none; }
+      .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .map-frame { height: 260px; border: 0; border-radius: 16px; width: 100%; }
+
+      footer { background: #221914; color: #f7efe7; padding: 2rem 0; position: relative; z-index: 1; }
+      .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1rem; }
+      .socials { display: flex; gap: 0.65rem; margin-top: 0.6rem; }
+      .socials a { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,0.1); }
+
+      .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+      .reveal.visible { opacity: 1; transform: translateY(0); }
+
+      .modal { position: fixed; inset: 0; background: rgba(15, 12, 9, 0.7); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 400; }
+      .modal.open { display: flex; }
+      .modal-card { background: var(--surface); width: min(760px, 100%); border-radius: 24px; padding: 1.2rem; box-shadow: var(--shadow); max-height: 92vh; overflow: auto; }
+      .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+      .modal-close { border: none; background: var(--surface-2); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+      .form-grid .full { grid-column: 1 / -1; }
+      .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; }
+      .tab-switch { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+      .tab-switch button { padding: 0.65rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+      .tab-switch button.active { background: var(--accent); color: white; }
+      .cart-panel { position: fixed; top: 0; right: 0; width: min(410px, 100%); height: 100%; background: var(--surface); box-shadow: -12px 0 36px rgba(0,0,0,0.16); z-index: 500; transform: translateX(110%); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+      .cart-panel.open { transform: translateX(0); }
+      .cart-body { padding: 1rem; overflow: auto; flex: 1; }
+      .cart-item { display: flex; gap: 0.75rem; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+      .cart-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 12px; }
+      .qty-box { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.4rem; }
+      .qty-box button { width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; }
+      .cart-foot { border-top: 1px solid var(--border); padding: 1rem; }
+      .summary-row { display: flex; justify-content: space-between; margin: 0.25rem 0; }
+      .toast { position: fixed; right: 16px; bottom: 16px; background: #1f1a17; color: white; padding: 0.8rem 1rem; border-radius: 999px; z-index: 600; opacity: 0; transform: translateY(12px); transition: all 0.3s ease; }
+      .toast.show { opacity: 1; transform: translateY(0); }
+
+      @media (max-width: 1040px) { .catalog-wrap { grid-template-columns: 1fr; } .filters-card { position: static; } }
+      @media (max-width: 920px) { .product-grid, .mini-grid, .testimonial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { grid-template-columns: 1fr; } .contact-grid, .footer-grid { grid-template-columns: 1fr; } }
+      @media (max-width: 760px) { .nav { flex-wrap: wrap; } .nav-links, .search-box, .nav-tools { width: 100%; } .nav-links { justify-content: space-between; } .search-box { min-width: 0; } .menu-btn { display: inline-flex; } .nav-links.hidden { display: none; } .product-grid, .mini-grid, .testimonial-grid { grid-template-columns: 1fr; } .newsletter { flex-direction: column; align-items: flex-start; } .newsletter input { min-width: 0; width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <div class="page-loader"><div class="loader-ring"></div></div>
+    <div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+
+    <header class="topbar">
+      <div class="container nav">
+        <a class="brand" href="#home"><span class="brand-badge">✦</span><span>Maison Aurelia</span></a>
+        <nav id="navLinks" class="nav-links hidden">
+          <a href="#collections">Collections</a>
+          <a href="#featured">Featured</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="nav-tools">
+          <button class="menu-btn" id="menuBtn">☰</button>
+          <label class="search-box" aria-label="Search products"><span>🔎</span><input id="searchInput" type="text" placeholder="Search rings, necklaces..." /></label>
+          <button id="wishlistBtn">♡</button>
+          <button id="cartBtn">🛍️ Cart <span id="cartCount">0</span></button>
+          <button id="authBtn">Login</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="home">
+      <section class="container hero">
+        <div class="hero-copy reveal">
+          <p style="text-transform:uppercase; letter-spacing:0.25em; color:var(--accent-dark); font-weight:700;">Online luxury shopping</p>
+          <h1>Premium jewelry, watches, and accessories for every occasion.</h1>
+          <p>Explore elegant rings, necklaces, earrings, bracelets, and statement accessories with secure delivery, elegant styling, and premium service.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#featured">Shop Now</a>
+            <a class="btn btn-secondary" href="#reviews">Customer Stories</a>
+          </div>
+          <div class="offer-banner" style="margin-top:1.2rem;">
+            <div><strong>Flat 20% Off</strong><br />Use code AURELIA20 on your first order.</div>
+            <a class="muted-link" href="#featured">Browse Offers</a>
+          </div>
+        </div>
+        <div class="hero-card reveal">
+          <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=80" alt="Luxury jewelry showcase" />
+          <div class="hero-badge"><strong>New Signature Drop</strong><br /><span>Diamond elegance with sculptural gold.</span></div>
+        </div>
+      </section>
+
+      <section id="collections" class="container section reveal">
+        <div class="section-header"><h2>Browse by Category</h2><a href="#featured">View All</a></div>
+        <div class="filter-row" id="categoryChips"></div>
+      </section>
+
+      <section class="container section reveal">
+        <div class="section-header"><h2>Shop by Style</h2></div>
+        <div class="mini-grid">
+          <article class="mini-card"><img src="https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=900&q=80" alt="Rings" /><h3>Rings</h3><p>Bridal and statement styles.</p></article>
+          <article class="mini-card"><img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80" alt="Necklaces" /><h3>Necklaces</h3><p>Layered sculptural chains.</p></article>
+          <article class="mini-card"><img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80" alt="Earrings" /><h3>Earrings</h3><p>Bold lines and refined sparkle.</p></article>
+          <article class="mini-card"><img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80" alt="Kids accessories" /><h3>Kids Accessories</h3><p>Charming and playful pieces.</p></article>
+        </div>
+      </section>
+
+      <section id="featured" class="container section reveal">
+        <div class="section-header"><h2>Featured Products</h2><a href="#">Explore more</a></div>
+        <div class="catalog-wrap">
+          <aside class="filters-card">
+            <h3 style="margin-top:0;">Filters</h3>
+            <label>Category</label>
+            <select id="categoryFilter">
+              <option value="all">All Categories</option>
+              <option value="men">Men</option>
+              <option value="women">Women</option>
+              <option value="kids">Kids</option>
+              <option value="rings">Rings</option>
+              <option value="necklaces">Necklaces</option>
+              <option value="earrings">Earrings</option>
+              <option value="bracelets">Bracelets</option>
+              <option value="watches">Watches</option>
+              <option value="new">New Arrivals</option>
+            </select>
+            <label>Price Range</label>
+            <input id="priceFilter" type="range" min="100" max="3000" step="50" value="3000" />
+            <div id="priceValue" style="margin-bottom:0.8rem; color: var(--accent-dark); font-weight:700;">Up to $3000</div>
+            <label>Popularity</label>
+            <select id="popularityFilter">
+              <option value="all">All</option>
+              <option value="best">Best Selling</option>
+              <option value="top">Top Rated</option>
+              <option value="new">New</option>
+            </select>
+            <label>Sort By</label>
+            <select id="sortFilter">
+              <option value="featured">Featured</option>
+              <option value="priceAsc">Price: Low to High</option>
+              <option value="priceDesc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+              <option value="best">Best Selling</option>
+            </select>
+          </aside>
+          <div><div id="productGrid" class="product-grid"></div></div>
+        </div>
+      </section>
+
+      <section class="container section reveal">
+        <div class="section-header"><h2>Recently Viewed</h2><a href="#featured">Continue Shopping</a></div>
+        <div id="recentlyViewed" class="mini-grid"></div>
+      </section>
+
+      <section class="container section reveal">
+        <div class="section-header"><h2>Related Products</h2><a href="#featured">See More</a></div>
+        <div id="relatedProducts" class="product-grid"></div>
+      </section>
+
+      <section id="reviews" class="container section reveal">
+        <div class="section-header"><h2>Customer Reviews</h2><a href="#">Read all</a></div>
+        <div class="testimonial-grid">
+          <article class="card testimonial-card"><p>“The craftsmanship and finish are absolutely premium. Everything felt effortless from browsing to checkout.”</p><div class="person"><div class="avatar">AL</div><div><strong>Alicia L.</strong><br /><span>Verified Buyer</span></div></div></article>
+          <article class="card testimonial-card"><p>“Elegant packaging, smooth delivery, and beautiful collections. I keep coming back for gifts.”</p><div class="person"><div class="avatar">MN</div><div><strong>Mina N.</strong><br /><span>Repeat Customer</span></div></div></article>
+          <article class="card testimonial-card"><p>“The search and filters made it incredibly easy to find the exact piece I wanted.”</p><div class="person"><div class="avatar">JR</div><div><strong>Jules R.</strong><br /><span>Loyal Member</span></div></div></article>
+        </div>
+      </section>
+
+      <section class="container section reveal">
+        <div class="newsletter">
+          <div><h2 style="margin:0 0 0.25rem;">Join the Maison list</h2><p style="margin:0; color:var(--muted);">Exclusive offers, first access, and styling tips delivered weekly.</p></div>
+          <form id="newsletterForm"><input type="email" placeholder="Enter your email" required /><button class="btn btn-primary" type="submit">Subscribe</button></form>
+        </div>
+      </section>
+
+      <section id="contact" class="container section reveal">
+        <div class="section-header"><h2>Contact Us</h2></div>
+        <div class="contact-grid">
+          <div class="contact-card"><h3>Visit our boutique</h3><p><strong>Address:</strong> 24 Rue de l’Or, New York, NY 10001</p><p><strong>Email:</strong> hello@maisonaurelia.com</p><p><strong>Phone:</strong> +1 (800) 555-0148</p><p><strong>Hours:</strong> Mon–Sat • 10am–8pm</p></div>
+          <div class="contact-card"><iframe class="map-frame" src="https://www.google.com/maps?q=New%20York%20City&output=embed" title="Store Location"></iframe></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-grid">
+        <div><h3 style="margin-top:0;">Maison Aurelia</h3><p>Curated luxury jewelry and accessories for a polished, modern lifestyle.</p><div class="socials"><a href="#">✦</a><a href="#">◌</a><a href="#">⬢</a></div></div>
+        <div><h4>Quick Links</h4><p><a href="#collections">Collections</a></p><p><a href="#featured">Featured</a></p><p><a href="#reviews">Reviews</a></p><p><a href="#contact">Contact</a></p></div>
+        <div><h4>Policies</h4><p><a href="#">Shipping</a></p><p><a href="#">Returns</a></p><p><a href="#">FAQs</a></p><p><a href="#">Privacy</a></p></div>
+      </div>
+    </footer>
+
+    <div class="modal" id="authModal"><div class="modal-card"><div class="modal-head"><h3 id="authTitle">Login</h3><button class="modal-close" data-close="authModal">✕</button></div><div class="tab-switch"><button class="active" data-auth-tab="login">Login</button><button data-auth-tab="signup">Sign Up</button></div><form id="authForm"><div class="form-grid"><div class="full" id="authNameWrap" style="display:none;"><input id="authName" placeholder="Full Name" /></div><div class="full"><input id="authEmail" type="email" placeholder="Email" required /></div><div class="full"><input id="authPassword" type="password" placeholder="Password" required /></div><div class="full"><button class="btn btn-primary" type="submit">Continue</button></div></div></form></div></div>
+
+    <div class="modal" id="detailModal"><div class="modal-card"><div class="modal-head"><h3 id="detailTitle">Product Details</h3><button class="modal-close" data-close="detailModal">✕</button></div><div id="detailBody"></div></div></div>
+
+    <div class="modal" id="checkoutModal"><div class="modal-card"><div class="modal-head"><h3>Checkout</h3><button class="modal-close" data-close="checkoutModal">✕</button></div><form id="checkoutForm"><div class="form-grid"><div><input placeholder="Full Name" required /></div><div><input placeholder="Mobile Number" required /></div><div><input type="email" placeholder="Email" required /></div><div><input placeholder="City" required /></div><div class="full"><textarea placeholder="Complete Delivery Address" rows="3" required></textarea></div><div><input placeholder="State" required /></div><div><input placeholder="PIN Code" required /></div><div><input placeholder="Country" required /></div><div><input placeholder="Delivery Location Link" /></div><div><select><option>Cash on Delivery</option><option>Credit / Debit Card</option><option>UPI</option><option>Net Banking</option></select></div><div><button class="btn btn-primary" type="submit">Place Order</button></div></div></form></div></div>
+
+    <div class="modal" id="successModal"><div class="modal-card"><div class="modal-head"><h3>Order Confirmed</h3><button class="modal-close" data-close="successModal">✕</button></div><div id="successBody"></div></div></div>
+
+    <aside class="cart-panel" id="cartPanel"><div class="modal-head" style="padding:1rem 1rem 0.2rem; border-bottom:1px solid var(--border);"><h3 style="margin:0;">Your Cart</h3><button class="modal-close" id="closeCart">✕</button></div><div class="cart-body" id="cartBody"></div><div class="cart-foot"><div class="summary-row"><span>Subtotal</span><strong id="subtotal">$0</strong></div><div class="summary-row"><span>Tax</span><strong id="tax">$0</strong></div><div class="summary-row"><span>Shipping</span><strong id="shipping">$0</strong></div><div class="summary-row"><span>Total</span><strong id="total">$0</strong></div><button class="btn btn-primary" id="checkoutBtn" style="width:100%; margin-top:0.7rem;">Proceed to Checkout</button></div></aside>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const products = [
+        { id: 1, name: 'Diamond Pendant', category: 'necklaces', price: 1280, rating: 5, reviews: 312, stock: 'In Stock', discount: '20% Off', image: 'https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=900&q=80', popularity: 'best', new: true, description: 'A radiant diamond pendant with a sculptural gold setting, ideal for heirloom-worthy evenings.' },
+        { id: 2, name: 'Gold Bracelet', category: 'bracelets', price: 940, rating: 4, reviews: 198, stock: 'Low Stock', discount: '15% Off', image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80', popularity: 'top', new: false, description: 'A polished cuff bracelet with a refined silhouette and comfortable everyday elegance.' },
+        { id: 3, name: 'Ruby Ring', category: 'rings', price: 1690, rating: 5, reviews: 245, stock: 'In Stock', discount: '12% Off', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80', popularity: 'best', new: false, description: 'A rich ruby centerpiece set in warm gold for a statement ring that sparkles beautifully.' },
+        { id: 4, name: 'Emerald Watch', category: 'watches', price: 2140, rating: 5, reviews: 142, stock: 'In Stock', discount: '10% Off', image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80', popularity: 'top', new: true, description: 'A luxe timepiece featuring a refined dial, polished casing, and subtle gemstone accents.' },
+        { id: 5, name: 'Pearl Drop Earrings', category: 'earrings', price: 760, rating: 4, reviews: 154, stock: 'In Stock', discount: '18% Off', image: 'https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=900&q=80', popularity: 'new', new: true, description: 'Graceful drop earrings with luminous pearls for weddings and celebrations.' },
+        { id: 6, name: 'Silver Cuff', category: 'bracelets', price: 620, rating: 4, reviews: 104, stock: 'In Stock', discount: '8% Off', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80', popularity: 'new', new: true, description: 'A sleek silver cuff designed for everyday polish and modern layering.' },
+        { id: 7, name: 'Mini Charm Necklace', category: 'necklaces', price: 490, rating: 4, reviews: 95, stock: 'In Stock', discount: '25% Off', image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80', popularity: 'new', new: true, description: 'A delicate charm necklace with youthful elegance and perfect layering potential.' },
+        { id: 8, name: 'Kids Charm Set', category: 'kids', price: 320, rating: 5, reviews: 60, stock: 'In Stock', discount: '14% Off', image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80', popularity: 'new', new: true, description: 'A playful charm set crafted from light materials and colorful finishes.' },
+        { id: 9, name: 'Classic Men Ring', category: 'men', price: 890, rating: 4, reviews: 88, stock: 'In Stock', discount: '9% Off', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80', popularity: 'top', new: false, description: 'A masculine ring silhouette in brushed gold and striking form.' },
+        { id: 10, name: 'Women Signature Watch', category: 'women', price: 1760, rating: 5, reviews: 130, stock: 'In Stock', discount: '16% Off', image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80', popularity: 'best', new: false, description: 'A refined women’s watch with timeless detailing and premium craftsmanship.' }
+      ];
+
+      const state = { filters: { category: 'all', price: 3000, popularity: 'all', sort: 'featured' }, search: '', cart: [], wishlist: [], viewed: [], currentProduct: null, authMode: 'login' };
+      const productGrid = document.getElementById('productGrid');
+      const categoryChips = document.getElementById('categoryChips');
+      const recentlyViewed = document.getElementById('recentlyViewed');
+      const relatedProducts = document.getElementById('relatedProducts');
+      const searchInput = document.getElementById('searchInput');
+      const cartCount = document.getElementById('cartCount');
+      const cartBody = document.getElementById('cartBody');
+      const subtotalEl = document.getElementById('subtotal');
+      const taxEl = document.getElementById('tax');
+      const shippingEl = document.getElementById('shipping');
+      const totalEl = document.getElementById('total');
+      const toast = document.getElementById('toast');
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      const authModal = document.getElementById('authModal');
+      const detailModal = document.getElementById('detailModal');
+      const checkoutModal = document.getElementById('checkoutModal');
+      const successModal = document.getElementById('successModal');
+      const cartPanel = document.getElementById('cartPanel');
+      const priceFilter = document.getElementById('priceFilter');
+      const priceValue = document.getElementById('priceValue');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const popularityFilter = document.getElementById('popularityFilter');
+      const sortFilter = document.getElementById('sortFilter');
+      const authTitle = document.getElementById('authTitle');
+      const authNameWrap = document.getElementById('authNameWrap');
+      const authForm = document.getElementById('authForm');
+      const detailBody = document.getElementById('detailBody');
+      const successBody = document.getElementById('successBody');
+      const newsletterForm = document.getElementById('newsletterForm');
+      const categories = ['all', 'men', 'women', 'kids', 'rings', 'necklaces', 'earrings', 'bracelets', 'watches', 'new'];
+
+      function renderCategoryChips() {
+        categoryChips.innerHTML = categories.map((cat) => `<button class="filter-chip ${state.filters.category === cat ? 'active' : ''}" data-category="${cat}">${cat === 'all' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1)}</button>`).join('');
+        document.querySelectorAll('[data-category]').forEach((btn) => btn.addEventListener('click', () => {
+          state.filters.category = btn.getAttribute('data-category');
+          categoryFilter.value = state.filters.category;
+          renderCategoryChips();
+          renderProducts();
+        }));
+      }
+
+      function getFilteredProducts() {
+        let filtered = products.filter((product) => {
+          const matchesCategory = state.filters.category === 'all' || product.category === state.filters.category || (state.filters.category === 'new' && product.new);
+          const matchesPrice = product.price <= state.filters.price;
+          const matchesSearch = `${product.name} ${product.category}`.toLowerCase().includes(state.search.toLowerCase());
+          const matchesPopularity = state.filters.popularity === 'all' || (state.filters.popularity === 'best' && product.popularity === 'best') || (state.filters.popularity === 'top' && product.popularity === 'top') || (state.filters.popularity === 'new' && product.new);
+          return matchesCategory && matchesPrice && matchesSearch && matchesPopularity;
+        });
+        switch (state.filters.sort) {
+          case 'priceAsc': filtered.sort((a, b) => a.price - b.price); break;
+          case 'priceDesc': filtered.sort((a, b) => b.price - a.price); break;
+          case 'newest': filtered.sort((a, b) => Number(b.new) - Number(a.new)); break;
+          case 'best': filtered.sort((a, b) => (b.popularity === 'best' ? 1 : 0) - (a.popularity === 'best' ? 1 : 0)); break;
+        }
+        return filtered;
+      }
+
+      function renderProducts() {
+        const filtered = getFilteredProducts();
+        if (!filtered.length) {
+          productGrid.innerHTML = '<div class="card" style="padding:1.2rem; grid-column:1/-1;">No products match your filters.</div>';
+          return;
+        }
+        productGrid.innerHTML = filtered.map((product) => `
+          <article class="card product-card">
+            <img src="${product.image}" alt="${product.name}" />
+            <span class="tag">${product.discount}</span>
+            <div class="meta"><h3>${product.name}</h3><span class="ratings">★ ${product.rating}</span></div>
+            <div class="price-row"><span class="price">$${product.price}</span><span class="stock">${product.stock}</span></div>
+            <p style="margin:0 0 .75rem; color:var(--muted); font-size:0.9rem;">${product.description}</p>
+            <div class="actions">
+              <button class="wish-btn ${state.wishlist.includes(product.id) ? 'active' : ''}" data-wish="${product.id}" title="Wishlist">♡</button>
+              <button class="cart-btn" data-add="${product.id}">Add to Cart</button>
+              <button class="buy-btn" data-buy="${product.id}">Buy Now</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem;"><button class="cart-btn" data-detail="${product.id}" style="flex:1;">View Details</button></div>
+          </article>`).join('');
+        bindProductButtons();
+      }
+
+      function bindProductButtons() {
+        document.querySelectorAll('[data-add]').forEach((btn) => btn.addEventListener('click', () => addToCart(Number(btn.getAttribute('data-add')))));
+        document.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', () => buyNow(Number(btn.getAttribute('data-buy')))));
+        document.querySelectorAll('[data-detail]').forEach((btn) => btn.addEventListener('click', () => showDetails(Number(btn.getAttribute('data-detail')))));
+        document.querySelectorAll('[data-wish]').forEach((btn) => btn.addEventListener('click', () => toggleWishlist(Number(btn.getAttribute('data-wish')))));
+      }
+
+      function renderRecentlyViewed() {
+        if (!state.viewed.length) {
+          recentlyViewed.innerHTML = '<div class="card" style="padding:1rem; grid-column:1/-1;">No recent activity yet.</div>';
+          return;
+        }
+        recentlyViewed.innerHTML = state.viewed.slice(0, 4).map((id) => {
+          const product = products.find((item) => item.id === id);
+          return product ? `<article class="mini-card"><img src="${product.image}" alt="${product.name}" /><h3>${product.name}</h3><p>$${product.price}</p></article>` : '';
+        }).join('');
+      }
+
+      function renderRelatedProducts() {
+        const source = state.currentProduct ? products.filter((product) => product.category === state.currentProduct.category && product.id !== state.currentProduct.id).slice(0, 4) : products.slice(0, 4);
+        relatedProducts.innerHTML = source.map(productToCard).join('');
+        bindProductButtons();
+      }
+
+      function productToCard(product) {
+        return `
+          <article class="card product-card">
+            <img src="${product.image}" alt="${product.name}" />
+            <span class="tag">${product.discount}</span>
+            <div class="meta"><h3>${product.name}</h3><span class="ratings">★ ${product.rating}</span></div>
+            <div class="price-row"><span class="price">$${product.price}</span><span class="stock">${product.stock}</span></div>
+            <div class="actions">
+              <button class="wish-btn ${state.wishlist.includes(product.id) ? 'active' : ''}" data-wish="${product.id}" title="Wishlist">♡</button>
+              <button class="cart-btn" data-add="${product.id}">Add to Cart</button>
+              <button class="buy-btn" data-buy="${product.id}">Buy Now</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem;"><button class="cart-btn" data-detail="${product.id}" style="flex:1;">View Details</button></div>
+          </article>`;
+      }
+
+      function addToCart(id) {
+        const product = products.find((item) => item.id === id);
+        if (!product) return;
+        const existing = state.cart.find((item) => item.id === id);
+        if (existing) existing.qty += 1; else state.cart.push({ ...product, qty: 1 });
+        updateCart();
+        showToast(`${product.name} added to cart`);
+      }
+
+      function removeFromCart(id) {
+        state.cart = state.cart.filter((item) => item.id !== id);
+        updateCart();
+      }
+
+      function updateQty(id, delta) {
+        const item = state.cart.find((entry) => entry.id === id);
+        if (!item) return;
+        item.qty = Math.max(1, item.qty + delta);
+        updateCart();
+      }
+
+      function updateCart() {
+        cartCount.textContent = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        if (!state.cart.length) {
+          cartBody.innerHTML = '<p style="color:var(--muted);">Your cart is empty.</p>';
+        } else {
+          cartBody.innerHTML = state.cart.map((item) => `
+            <div class="cart-item">
+              <img src="${item.image}" alt="${item.name}" />
+              <div style="flex:1;">
+                <strong>${item.name}</strong><br />
+                <span style="color:var(--muted);">$${item.price}</span>
+                <div class="qty-box">
+                  <button data-qty-minus="${item.id}">−</button>
+                  <span>${item.qty}</span>
+                  <button data-qty-plus="${item.id}">+</button>
+                </div>
+                <button class="muted-link" data-remove="${item.id}" style="margin-top:0.35rem;">Remove</button>
+              </div>
+            </div>`).join('');
+        }
+        const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const tax = subtotal * 0.08;
+        const shipping = subtotal > 0 ? 35 : 0;
+        const total = subtotal + tax + shipping;
+        subtotalEl.textContent = `$${subtotal.toFixed(0)}`;
+        taxEl.textContent = `$${tax.toFixed(0)}`;
+        shippingEl.textContent = `$${shipping.toFixed(0)}`;
+        totalEl.textContent = `$${total.toFixed(0)}`;
+        document.querySelectorAll('[data-remove]').forEach((btn) => btn.addEventListener('click', () => removeFromCart(Number(btn.getAttribute('data-remove')))));
+        document.querySelectorAll('[data-qty-minus]').forEach((btn) => btn.addEventListener('click', () => updateQty(Number(btn.getAttribute('data-qty-minus')), -1)));
+        document.querySelectorAll('[data-qty-plus]').forEach((btn) => btn.addEventListener('click', () => updateQty(Number(btn.getAttribute('data-qty-plus')), 1)));
+      }
+
+      function toggleWishlist(id) {
+        if (state.wishlist.includes(id)) state.wishlist = state.wishlist.filter((item) => item !== id); else state.wishlist.push(id);
+        renderProducts();
+        renderRelatedProducts();
+        showToast('Wishlist updated');
+      }
+
+      function showDetails(id) {
+        const product = products.find((item) => item.id === id);
+        if (!product) return;
+        state.currentProduct = product;
+        state.viewed = [product.id, ...state.viewed.filter((item) => item !== product.id)].slice(0, 6);
+        renderRecentlyViewed();
+        renderRelatedProducts();
+        detailBody.innerHTML = `
+          <div class="form-grid">
+            <div class="full"><img src="${product.image}" alt="${product.name}" style="border-radius:16px; height:260px; object-fit:cover;" /></div>
+            <div class="full"><h4>${product.name}</h4><p>${product.description}</p><p><strong>Price:</strong> $${product.price}</p><p><strong>Stock:</strong> ${product.stock}</p><p><strong>Rating:</strong> ${product.rating}/5 (${product.reviews} reviews)</p></div>
+            <div class="full"><button class="btn btn-primary" data-add="${product.id}">Add to Cart</button> <button class="btn btn-secondary" data-buy="${product.id}">Buy Now</button></div>
+          </div>`;
+        document.querySelectorAll('[data-add]').forEach((btn) => btn.addEventListener('click', () => addToCart(Number(btn.getAttribute('data-add')))));
+        document.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', () => buyNow(Number(btn.getAttribute('data-buy')))));
+        openModal(detailModal);
+      }
+
+      function buyNow(id) {
+        const product = products.find((item) => item.id === id);
+        if (!product) return;
+        state.cart = [{ ...product, qty: 1 }];
+        updateCart();
+        openCart();
+        openModal(checkoutModal);
+      }
+
+      function openModal(modal) { modal.classList.add('open'); }
+      function closeModal(modal) { modal.classList.remove('open'); }
+      function openCart() { cartPanel.classList.add('open'); }
+      function closeCart() { cartPanel.classList.remove('open'); }
+      function showToast(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(showToast.timeout); showToast.timeout = setTimeout(() => toast.classList.remove('show'), 1800); }
+
+      document.querySelectorAll('.modal-close').forEach((button) => button.addEventListener('click', () => closeModal(document.getElementById(button.getAttribute('data-close')))));
+      document.querySelectorAll('.modal').forEach((modal) => modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(modal); }));
+
+      document.getElementById('authBtn').addEventListener('click', () => openModal(authModal));
+      document.getElementById('cartBtn').addEventListener('click', () => openCart());
+      document.getElementById('closeCart').addEventListener('click', () => closeCart());
+      document.getElementById('checkoutBtn').addEventListener('click', () => { closeCart(); openModal(checkoutModal); });
+      menuBtn.addEventListener('click', () => navLinks.classList.toggle('hidden'));
+
+      searchInput.addEventListener('input', (event) => {
+        state.search = event.target.value;
+        renderProducts();
+      });
+
+      [categoryFilter, popularityFilter, sortFilter].forEach((element) => element.addEventListener('change', () => {
+        state.filters.category = categoryFilter.value;
+        state.filters.popularity = popularityFilter.value;
+        state.filters.sort = sortFilter.value;
+        renderCategoryChips();
+        renderProducts();
+      }));
+
+      priceFilter.addEventListener('input', () => {
+        state.filters.price = Number(priceFilter.value);
+        priceValue.textContent = `Up to $${state.filters.price}`;
+        renderProducts();
+      });
+
+      document.querySelectorAll('[data-auth-tab]').forEach((button) => button.addEventListener('click', () => {
+        document.querySelectorAll('[data-auth-tab]').forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
+        state.authMode = button.getAttribute('data-auth-tab');
+        authTitle.textContent = state.authMode === 'signup' ? 'Sign Up' : 'Login';
+        authNameWrap.style.display = state.authMode === 'signup' ? 'block' : 'none';
+      }));
+
+      authForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        closeModal(authModal);
+        showToast(state.authMode === 'signup' ? 'Welcome aboard!' : 'Welcome back!');
+      });
+
+      document.getElementById('checkoutForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const orderId = 'AUR' + Math.floor(100000 + Math.random() * 900000);
+        successBody.innerHTML = `<p>Thank you for your order.</p><h4>Order ID: ${orderId}</h4><p>Your premium package will be delivered shortly.</p>`;
+        closeModal(checkoutModal);
+        openModal(successModal);
+        state.cart = [];
+        updateCart();
+      });
+
+      newsletterForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        showToast('Thanks for subscribing!');
+        newsletterForm.reset();
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
+
+      window.addEventListener('load', () => {
+        document.querySelector('.page-loader').classList.add('hidden');
+      });
+
+      renderCategoryChips();
+      renderProducts();
+      renderRecentlyViewed();
+      renderRelatedProducts();
+      updateCart();
+    </script>
+  </body>
+</html>
